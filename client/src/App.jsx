@@ -1,16 +1,19 @@
-import { useState } from 'react'
-import './App.css'
+// Import Components
+import Navbar from "./components/navbar";
+import Dashboard from "./components/Dashboard";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-    
-    
-    
-    </>
-  )
+    <div className="app">
+      {/* Navarbar */}
+      <Navbar />
+
+      <main className="main">
+        <Dashboard/>
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
