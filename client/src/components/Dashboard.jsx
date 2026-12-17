@@ -1,4 +1,36 @@
-export default function Dashboard() {
+import { useState } from "react";
+
+export default function Dashboard({
+    applications,
+    onOpenAddModal,
+    onEditApplication,
+    onDeleteApplication,
+}) {
+    const [searchQuery, setSearchQuery] = useState("");
+    const [statusFilter, setStatusFilter] = useState("All");
+
+    const totalApplications = applications.length;
+    const interviewsCount = applications.filter(
+        (app) => app.applicationStatus === "Interview"
+    ).length;
+    const offersCount = applications.filter(
+        (app) => app.applicationStatus === "Offer"
+    ).length;
+    const rejectedCount = applications.filter(
+        (app) => app.applicationStatus === "Rejected"
+    ).length;
+
+    const filteredApplications = applications.filter((app) => {
+        const matchesSearch =
+            app.companyName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            app.jobTitle.toLowerCase().includes(searchQuery.toLowerCase());
+
+        const matchesStatus =
+            statusFilter === "All" || app.applicationStatus === statusFilter;
+
+        return matchesSearch && matchesStatus;
+    });
+
     return (
         <div>
             <header className="topbar">
@@ -6,7 +38,7 @@ export default function Dashboard() {
                     <h1>Dashboard</h1>
                     <p>Track your career opportunities in one place.</p>
                 </div>
-                <button className="add-button">
+                <button className="add-button" onClick={onOpenAddModal}>
                     + Add Application
                 </button>
             </header>
@@ -14,26 +46,47 @@ export default function Dashboard() {
             <section className="stats">
                 <div className="stat-card">
                     <p>Total Applications</p>
-                    <h2>24</h2>
+                    <h2>{totalApplications}</h2>
                 </div>
                 <div className="stat-card">
                     <p>Interviews</p>
-                    <h2>5</h2>
+                    <h2>{interviewsCount}</h2>
                 </div>
                 <div className="stat-card">
                     <p>Offers</p>
-                    <h2>2</h2>
+                    <h2>{offersCount}</h2>
                 </div>
                 <div className="stat-card">
                     <p>Rejected</p>
-                    <h2>4</h2>
+                    <h2>{rejectedCount}</h2>
                 </div>
             </section>
 
             <section className="applications">
                 <div className="section-heading">
                     <h2>Recent Applications</h2>
-                    <button>View All</button>
+                    <div className="table-controls">
+                        <input
+                            type="text"
+                            className="search-input"
+                            placeholder="Search company or position..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                        <select
+                            className="filter-select"
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                        >
+                            <option value="All">All Statuses</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Assessment">Assessment</option>
+                            <option value="Interview">Interview</option>
+                            <option value="Offer">Offer</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Withdrawn">Withdrawn</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div className="table-wrapper">
@@ -44,32 +97,70 @@ export default function Dashboard() {
                                 <th>Position</th>
                                 <th>Applied Date</th>
                                 <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            <tr>
-                                <td>Google</td>
-                                <td>Frontend Developer</td>
-                                <td>12 Dec 2026</td>
-                                <td><span className="status interview">Interview</span></td>
-                            </tr>
-                            <tr>
-                                <td>Infosys</td>
-                                <td>Software Developer</td>
-                                <td>10 Dec 2026</td>
-                                <td><span className="status applied">Applied</span></td>
-                            </tr>
-                            <tr>
-                                <td>TCS</td>
-                                <td>Software Engineer</td>
-                                <td>08 Dec 2026</td>
-                                <td><span className="status assessment">Assessment</span></td>
-                            </tr>
+                            {filteredApplications.length === 0 ? (
+                                <tr>
+                                    <td colSpan="5">
+                                        {applications.length === 0 ? (
+                                            <div className="empty-state">
+                                                <p>No applications yet.</p>
+                                                <button
+                                                    type="button"
+                                                    className="add-button"
+                                                    onClick={onOpenAddModal}
+                                                >
+                                                    + Add Application
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <div className="empty-state">
+                                                <p>No matching applications found.</p>
+                                            </div>
+                                        )}
+                                    </td>
+                                </tr>
+                            ) : (
+                                filteredApplications.map((app) => (
+                                    <tr key={app.id}>
+                                        <td>{app.companyName}</td>
+                                        <td>{app.jobTitle}</td>
+                                        <td>{app.applicationDate}</td>
+                                        <td>
+                                            <span
+                                                className={`status ${app.applicationStatus.toLowerCase()}`}
+                                            >
+                                                {app.applicationStatus}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div className="action-buttons">
+                                                <button
+                                                    type="button"
+                                                    className="btn-edit"
+                                                    onClick={() => onEditApplication(app)}
+                                                >
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="btn-delete"
+                                                    onClick={() => onDeleteApplication(app.id)}
+                                                >
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
                         </tbody>
                     </table>
                 </div>
             </section>
         </div>
-    )
+    );
 }
