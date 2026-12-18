@@ -55,7 +55,12 @@ CareerTrack/
 | `GET` | `/api/applications/:id` | Fetch a single application |
 | `POST` | `/api/applications` | Create a new application |
 | `PUT` | `/api/applications/:id` | Update an existing application |
-| `DELETE` | `/api/applications/:id` | Delete an application |
+| `DELETE` | `/api/applications/:id` | Delete an application (cascades to its interviews) |
+| `GET` | `/api/interviews` | Fetch all interviews (supports `?applicationId=`) |
+| `GET` | `/api/interviews/:id` | Fetch a single interview |
+| `POST` | `/api/interviews` | Schedule a new interview for an existing application |
+| `PUT` | `/api/interviews/:id` | Update interview details or outcome |
+| `DELETE` | `/api/interviews/:id` | Delete an interview |
 | `GET` | `/api/dashboard/stats` | Get aggregated dashboard counts |
 
 ---
@@ -63,8 +68,8 @@ CareerTrack/
 ## Setup & Installation
 
 ### Prerequisites
-- Node.js (v18+ recommended)
-- MongoDB (local instance or MongoDB Atlas)
+- **Node.js:** `20.19+` or `22.12+` (required by Vite 8; verified on `v26.15.0`)
+- **MongoDB:** Local MongoDB instance or MongoDB Atlas cluster
 
 ### 1. Clone the Repository
 ```bash
@@ -104,6 +109,29 @@ npm install
    npm run dev
    ```
    Open the local Vite URL shown in the terminal (usually `http://localhost:5173`).
+
+---
+
+## Running Tests
+
+### Backend Tests (Vitest + Supertest + In-Memory MongoDB)
+```bash
+cd server
+npm test
+```
+
+### Frontend Tests (Vitest + React Testing Library)
+```bash
+cd client
+npm test
+```
+
+---
+
+## Known Limitations
+
+- Authentication / multi-user accounts are not implemented yet (single-workspace mode).
+- Interview reminders and calendar sync are not implemented.
 
 ---
 

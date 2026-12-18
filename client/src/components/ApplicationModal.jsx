@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 const INITIAL_FORM = {
   companyName: "",
@@ -16,29 +16,23 @@ export default function ApplicationModal({
   onSaveApplication,
   editingApplication,
 }) {
-  const [formData, setFormData] = useState(INITIAL_FORM);
+  const [formData, setFormData] = useState(() =>
+    editingApplication
+      ? {
+          companyName: editingApplication.companyName || "",
+          jobTitle: editingApplication.jobTitle || "",
+          applicationDate:
+            editingApplication.applicationDate ||
+            new Date().toISOString().split("T")[0],
+          applicationStatus: editingApplication.applicationStatus || "Applied",
+          jobLocation: editingApplication.jobLocation || "",
+          workMode: editingApplication.workMode || "Remote",
+          notes: editingApplication.notes || "",
+        }
+      : INITIAL_FORM
+  );
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-
-  useEffect(() => {
-    if (editingApplication) {
-      setFormData({
-        companyName: editingApplication.companyName || "",
-        jobTitle: editingApplication.jobTitle || "",
-        applicationDate:
-          editingApplication.applicationDate ||
-          new Date().toISOString().split("T")[0],
-        applicationStatus: editingApplication.applicationStatus || "Applied",
-        jobLocation: editingApplication.jobLocation || "",
-        workMode: editingApplication.workMode || "Remote",
-        notes: editingApplication.notes || "",
-      });
-    } else {
-      setFormData(INITIAL_FORM);
-    }
-    setError("");
-    setIsSaving(false);
-  }, [editingApplication, isOpen]);
 
   if (!isOpen) return null;
 
@@ -84,11 +78,16 @@ export default function ApplicationModal({
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onClick={() => !isSaving && onClose()}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{isEditing ? "Edit Application" : "Add Application"}</h2>
-          <button type="button" className="modal-close" onClick={onClose}>
+          <button
+            type="button"
+            className="modal-close"
+            onClick={onClose}
+            disabled={isSaving}
+          >
             &times;
           </button>
         </div>

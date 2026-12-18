@@ -40,6 +40,18 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "",
+      validate: {
+        validator: (value) => {
+          if (!value) return true;
+          try {
+            const parsed = new URL(value);
+            return parsed.protocol === "http:" || parsed.protocol === "https:";
+          } catch {
+            return false;
+          }
+        },
+        message: "Job URL must be a valid http or https URL",
+      },
     },
     salary: {
       type: Number,

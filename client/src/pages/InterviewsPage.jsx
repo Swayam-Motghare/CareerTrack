@@ -1,27 +1,36 @@
 export default function InterviewsPage({
+  interviews,
   applications,
-  onEditApplication,
-  onOpenAddModal,
+  onOpenAddInterviewModal,
+  onEditInterview,
+  onDeleteInterview,
 }) {
-  const interviews = applications.filter(
-    (app) => app.applicationStatus === "Interview"
-  );
+  const hasApplications = applications.length > 0;
 
   return (
     <div>
       <header className="topbar">
         <div>
           <h1>Interviews</h1>
-          <p>Track your upcoming and ongoing interview rounds.</p>
+          <p>Schedule and track your interview rounds.</p>
         </div>
-        <button className="add-button" onClick={onOpenAddModal}>
-          + Add Application
+        <button
+          className="add-button"
+          onClick={onOpenAddInterviewModal}
+          disabled={!hasApplications}
+          title={
+            hasApplications
+              ? "Schedule a new interview"
+              : "Add an application first before scheduling an interview"
+          }
+        >
+          + Schedule Interview
         </button>
       </header>
 
       <section className="applications">
         <div className="section-heading">
-          <h2>Scheduled Interviews ({interviews.length})</h2>
+          <h2>Interviews ({interviews.length})</h2>
         </div>
 
         <div className="table-wrapper">
@@ -30,37 +39,83 @@ export default function InterviewsPage({
               <tr>
                 <th>Company</th>
                 <th>Position</th>
-                <th>Location</th>
-                <th>Applied Date</th>
-                <th>Notes</th>
+                <th>Round</th>
+                <th>Date & Time</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Meeting Link</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {interviews.length === 0 ? (
                 <tr>
-                  <td colSpan="6">
+                  <td colSpan="8">
                     <div className="empty-state">
-                      <p>No interviews scheduled yet. Update an application status to "Interview" to see it here.</p>
+                      <p>
+                        {hasApplications
+                          ? 'No interviews scheduled yet. Click "+ Schedule Interview" to add one.'
+                          : "Add an application first to schedule an interview."}
+                      </p>
+                      {hasApplications && (
+                        <button
+                          type="button"
+                          className="add-button"
+                          onClick={onOpenAddInterviewModal}
+                        >
+                          + Schedule Interview
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
               ) : (
-                interviews.map((app) => (
-                  <tr key={app.id}>
-                    <td data-label="Company">{app.companyName}</td>
-                    <td data-label="Position">{app.jobTitle}</td>
-                    <td data-label="Location">{app.jobLocation || "—"}</td>
-                    <td data-label="Applied Date">{app.applicationDate}</td>
-                    <td data-label="Notes">{app.notes || "No notes added"}</td>
-                    <td data-label="Actions">
-                      <button
-                        type="button"
-                        className="btn-edit"
-                        onClick={() => onEditApplication(app)}
+                interviews.map((interview) => (
+                  <tr key={interview.id}>
+                    <td data-label="Company">{interview.companyName || "—"}</td>
+                    <td data-label="Position">{interview.jobTitle || "—"}</td>
+                    <td data-label="Round">{interview.interviewRound}</td>
+                    <td data-label="Date & Time">
+                      {interview.interviewDate} {interview.interviewTime}
+                    </td>
+                    <td data-label="Type">{interview.interviewType}</td>
+                    <td data-label="Status">
+                      <span
+                        className={`status ${interview.interviewStatus.toLowerCase()}`}
                       >
-                        Edit
-                      </button>
+                        {interview.interviewStatus}
+                      </span>
+                    </td>
+                    <td data-label="Meeting Link">
+                      {interview.meetingLink ? (
+                        <a
+                          href={interview.meetingLink}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Join
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td data-label="Actions">
+                      <div className="action-buttons">
+                        <button
+                          type="button"
+                          className="btn-edit"
+                          onClick={() => onEditInterview(interview)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-delete"
+                          onClick={() => onDeleteInterview(interview.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))

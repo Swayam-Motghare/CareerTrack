@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Application from "../models/Application.js";
+import Interview from "../models/Interview.js";
 
 export async function getApplications(req, res, next) {
   try {
@@ -75,6 +76,7 @@ export async function deleteApplication(req, res, next) {
       return res.status(404).json({ message: "Application not found" });
     }
 
+    await Interview.deleteMany({ applicationId: req.params.id });
     res.json({ message: "Application deleted", id: req.params.id });
   } catch (error) {
     next(error);
