@@ -29,17 +29,19 @@ CareerTrack is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) job ap
 CareerTrack/
 ├── client/                  # React frontend (Vite)
 │   ├── src/
-│   │   ├── components/      # Navbar, Dashboard, ApplicationModal
+│   │   ├── components/      # Navbar, Dashboard, ApplicationModal, InterviewModal
 │   │   ├── pages/           # ApplicationsPage, InterviewsPage, SettingsPage
 │   │   ├── services/        # api.js (Fetch API client)
-│   │   ├── App.jsx          # Root state & page routing
+│   │   ├── tests/           # Vitest + React Testing Library specs
+│   │   ├── App.jsx          # Root state, page routing & interview workflow
 │   │   └── App.css          # Responsive styles
 │   └── package.json
 ├── server/                  # Node.js + Express backend
 │   ├── config/db.js         # MongoDB connection
-│   ├── controllers/         # applicationController.js
-│   ├── models/              # Application.js (Mongoose schema)
-│   ├── routes/              # applicationRoutes.js
+│   ├── controllers/         # applicationController.js, interviewController.js
+│   ├── models/              # Application.js, Interview.js (Mongoose schemas)
+│   ├── routes/              # applicationRoutes.js, interviewRoutes.js
+│   ├── tests/               # Vitest + Supertest + mongodb-memory-server specs
 │   ├── server.js            # Express app entry point
 │   ├── .env.example
 │   └── package.json
@@ -73,7 +75,7 @@ CareerTrack/
 
 ### 1. Clone the Repository
 ```bash
-git clone <your-github-repo-url>
+git clone https://github.com/Swayam-Motghare/CareerTrack.git
 cd CareerTrack
 ```
 
