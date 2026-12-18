@@ -95,19 +95,19 @@ export default function ApplicationsPage({
               ) : (
                 filteredApplications.map((app) => (
                   <tr key={app.id}>
-                    <td>{app.companyName}</td>
-                    <td>{app.jobTitle}</td>
-                    <td>{app.jobLocation || "—"}</td>
-                    <td>{app.workMode || "—"}</td>
-                    <td>{app.applicationDate}</td>
-                    <td>
+                    <td data-label="Company">{app.companyName}</td>
+                    <td data-label="Position">{app.jobTitle}</td>
+                    <td data-label="Location">{app.jobLocation || "—"}</td>
+                    <td data-label="Work Mode">{app.workMode || "—"}</td>
+                    <td data-label="Applied Date">{app.applicationDate}</td>
+                    <td data-label="Status">
                       <span
                         className={`status ${app.applicationStatus.toLowerCase()}`}
                       >
                         {app.applicationStatus}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Actions">
                       <div className="action-buttons">
                         <button
                           type="button"

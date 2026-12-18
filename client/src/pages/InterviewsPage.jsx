@@ -48,12 +48,12 @@ export default function InterviewsPage({
               ) : (
                 interviews.map((app) => (
                   <tr key={app.id}>
-                    <td>{app.companyName}</td>
-                    <td>{app.jobTitle}</td>
-                    <td>{app.jobLocation || "—"}</td>
-                    <td>{app.applicationDate}</td>
-                    <td>{app.notes || "No notes added"}</td>
-                    <td>
+                    <td data-label="Company">{app.companyName}</td>
+                    <td data-label="Position">{app.jobTitle}</td>
+                    <td data-label="Location">{app.jobLocation || "—"}</td>
+                    <td data-label="Applied Date">{app.applicationDate}</td>
+                    <td data-label="Notes">{app.notes || "No notes added"}</td>
+                    <td data-label="Actions">
                       <button
                         type="button"
                         className="btn-edit"

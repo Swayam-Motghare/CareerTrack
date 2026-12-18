@@ -126,17 +126,17 @@ export default function Dashboard({
                             ) : (
                                 filteredApplications.map((app) => (
                                     <tr key={app.id}>
-                                        <td>{app.companyName}</td>
-                                        <td>{app.jobTitle}</td>
-                                        <td>{app.applicationDate}</td>
-                                        <td>
+                                        <td data-label="Company">{app.companyName}</td>
+                                        <td data-label="Position">{app.jobTitle}</td>
+                                        <td data-label="Applied Date">{app.applicationDate}</td>
+                                        <td data-label="Status">
                                             <span
                                                 className={`status ${app.applicationStatus.toLowerCase()}`}
                                             >
                                                 {app.applicationStatus}
                                             </span>
                                         </td>
-                                        <td>
+                                        <td data-label="Actions">
                                             <div className="action-buttons">
                                                 <button
                                                     type="button"

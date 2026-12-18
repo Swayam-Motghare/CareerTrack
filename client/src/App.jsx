@@ -1,47 +1,22 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "./components/Navbar";
 import Dashboard from "./components/Dashboard";
 import ApplicationModal from "./components/ApplicationModal";
 import ApplicationsPage from "./pages/ApplicationsPage";
 import InterviewsPage from "./pages/InterviewsPage";
 import SettingsPage from "./pages/SettingsPage";
+import {
+  fetchApplications,
+  createApplication,
+  updateApplication,
+  deleteApplication,
+} from "./services/api";
 import "./App.css";
 
-const INITIAL_APPLICATIONS = [
-  {
-    id: 1,
-    companyName: "Google",
-    jobTitle: "Frontend Developer",
-    applicationDate: "2026-12-12",
-    applicationStatus: "Interview",
-    jobLocation: "Bengaluru",
-    workMode: "Hybrid",
-    notes: "",
-  },
-  {
-    id: 2,
-    companyName: "Infosys",
-    jobTitle: "Software Developer",
-    applicationDate: "2026-12-10",
-    applicationStatus: "Applied",
-    jobLocation: "Pune",
-    workMode: "On-site",
-    notes: "",
-  },
-  {
-    id: 3,
-    companyName: "TCS",
-    jobTitle: "Software Engineer",
-    applicationDate: "2026-12-08",
-    applicationStatus: "Assessment",
-    jobLocation: "Nagpur",
-    workMode: "On-site",
-    notes: "",
-  },
-];
-
 function App() {
-  const [applications, setApplications] = useState(INITIAL_APPLICATIONS);
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [activePage, setActivePage] = useState("dashboard");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingApplication, setEditingApplication] = useState(null);
@@ -49,6 +24,23 @@ function App() {
     name: "My Workspace",
     role: "Job Seeker",
   });
+
+  useEffect(() => {
+    async function loadApplications() {
+      try {
+        setLoading(true);
+        setError("");
+        const data = await fetchApplications();
+        setApplications(data);
+      } catch (err) {
+        setError(err.message || "Failed to load applications");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadApplications();
+  }, []);
 
   function handleOpenAddModal() {
     setEditingApplication(null);
@@ -60,24 +52,31 @@ function App() {
     setIsModalOpen(true);
   }
 
-  function handleSaveApplication(formData) {
-    if (editingApplication) {
-      setApplications((prev) =>
-        prev.map((app) =>
-          app.id === editingApplication.id ? { ...formData, id: app.id } : app
-        )
-      );
-    } else {
-      const applicationWithId = {
-        ...formData,
-        id: Date.now(),
-      };
-      setApplications((prev) => [applicationWithId, ...prev]);
+  async function handleSaveApplication(formData) {
+    try {
+      setError("");
+      if (editingApplication) {
+        const updated = await updateApplication(editingApplication.id, formData);
+        setApplications((prev) =>
+          prev.map((app) => (app.id === updated.id ? updated : app))
+        );
+      } else {
+        const created = await createApplication(formData);
+        setApplications((prev) => [created, ...prev]);
+      }
+    } catch (err) {
+      setError(err.message || "Failed to save application");
     }
   }
 
-  function handleDeleteApplication(id) {
-    setApplications((prev) => prev.filter((app) => app.id !== id));
+  async function handleDeleteApplication(id) {
+    try {
+      setError("");
+      await deleteApplication(id);
+      setApplications((prev) => prev.filter((app) => app.id !== id));
+    } catch (err) {
+      setError(err.message || "Failed to delete application");
+    }
   }
 
   return (
@@ -89,34 +88,42 @@ function App() {
       />
 
       <main className="main">
-        {activePage === "dashboard" && (
-          <Dashboard
-            applications={applications}
-            onOpenAddModal={handleOpenAddModal}
-            onEditApplication={handleOpenEditModal}
-            onDeleteApplication={handleDeleteApplication}
-          />
-        )}
+        {error && <p className="form-error">{error}</p>}
 
-        {activePage === "applications" && (
-          <ApplicationsPage
-            applications={applications}
-            onOpenAddModal={handleOpenAddModal}
-            onEditApplication={handleOpenEditModal}
-            onDeleteApplication={handleDeleteApplication}
-          />
-        )}
+        {loading ? (
+          <p>Loading applications...</p>
+        ) : (
+          <>
+            {activePage === "dashboard" && (
+              <Dashboard
+                applications={applications}
+                onOpenAddModal={handleOpenAddModal}
+                onEditApplication={handleOpenEditModal}
+                onDeleteApplication={handleDeleteApplication}
+              />
+            )}
 
-        {activePage === "interviews" && (
-          <InterviewsPage
-            applications={applications}
-            onOpenAddModal={handleOpenAddModal}
-            onEditApplication={handleOpenEditModal}
-          />
-        )}
+            {activePage === "applications" && (
+              <ApplicationsPage
+                applications={applications}
+                onOpenAddModal={handleOpenAddModal}
+                onEditApplication={handleOpenEditModal}
+                onDeleteApplication={handleDeleteApplication}
+              />
+            )}
 
-        {activePage === "settings" && (
-          <SettingsPage profile={profile} onUpdateProfile={setProfile} />
+            {activePage === "interviews" && (
+              <InterviewsPage
+                applications={applications}
+                onOpenAddModal={handleOpenAddModal}
+                onEditApplication={handleOpenEditModal}
+              />
+            )}
+
+            {activePage === "settings" && (
+              <SettingsPage profile={profile} onUpdateProfile={setProfile} />
+            )}
+          </>
         )}
       </main>
 

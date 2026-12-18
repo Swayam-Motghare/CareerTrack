@@ -204,6 +204,7 @@ body {
 
     border: 1px solid rgba(255, 255, 255, 0.65);
     box-shadow: var(--shadow);
+    margin-bottom: 20px;
 }
 
 .topbar h1 {
@@ -312,6 +313,7 @@ body {
 
     border: 1px solid rgba(255, 255, 255, 0.65);
     box-shadow: var(--shadow);
+    margin-bottom: 20px;
 }
 
 .section-heading {
@@ -430,15 +432,100 @@ tbody tr:hover {
 @media (max-width: 600px) {
 
     .app {
+        flex-direction: column;
         padding: 8px;
     }
 
     .sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 14px;
+    }
+
+    .logo {
+        margin-bottom: 12px;
+        font-size: 20px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .sidebar nav a {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .profile {
         display: none;
     }
 
     .main {
         padding: 18px 12px;
+    }
+
+    .table-controls {
+        width: 100%;
+    }
+
+    .search-input,
+    .filter-select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table,
+    tbody,
+    tr,
+    td {
+        display: block;
+        width: 100%;
+    }
+
+    thead {
+        display: none;
+    }
+
+    tbody tr {
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+
+    tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--surface-secondary);
+        text-align: right;
+    }
+
+    tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--text-secondary);
+        text-align: left;
+    }
+
+    tbody td:last-child,
+    tbody td[colspan] {
+        border-bottom: none;
+        justify-content: center;
+    }
+
+    tbody td[colspan]::before {
+        display: none;
     }
 
     .topbar {
