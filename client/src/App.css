@@ -47,7 +47,8 @@ body {
 ============================== */
 
 .app {
-    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
     display: flex;
     padding: 10px;
     gap: 12px;
@@ -59,7 +60,7 @@ body {
 
 .sidebar {
     width: 240px;
-    min-height: calc(100vh - 20px);
+    height: calc(100vh - 20px);
     flex-shrink: 0;
 
     background: linear-gradient(
@@ -164,6 +165,9 @@ body {
 .main {
     flex: 1;
     min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
 
     padding: 35px;
 
@@ -433,11 +437,15 @@ tbody tr:hover {
 
     .app {
         flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
         padding: 8px;
     }
 
     .sidebar {
         width: 100%;
+        height: auto;
         min-height: auto;
         padding: 14px;
     }
@@ -463,6 +471,7 @@ tbody tr:hover {
     }
 
     .main {
+        overflow-y: visible;
         padding: 18px 12px;
     }
 

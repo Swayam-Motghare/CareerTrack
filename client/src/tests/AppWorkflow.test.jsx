@@ -1,0 +1,187 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
+import App from "../App";
+import * as api from "../services/api";
+
+vi.mock("../services/api");
+
+describe("Interview Scheduling Workflow in App", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    api.fetchInterviews.mockResolvedValue([]);
+  });
+
+  it("opens InterviewModal with preselected app when creating a new application with Interview status, and restores Applied on cancel", async () => {
+    api.fetchApplications.mockResolvedValue([]);
+    api.createApplication.mockResolvedValue({
+      id: "new-1",
+      companyName: "Frigga Cloud",
+      jobTitle: "MERN Intern",
+      applicationDate: "2026-12-18",
+      applicationStatus: "Interview",
+    });
+    api.updateApplication.mockResolvedValue({
+      id: "new-1",
+      companyName: "Frigga Cloud",
+      jobTitle: "MERN Intern",
+      applicationDate: "2026-12-18",
+      applicationStatus: "Applied",
+    });
+
+    render(<App />);
+    await screen.findByText(/no applications yet/i);
+
+    fireEvent.click(screen.getAllByRole("button", { name: /\+ add application/i })[0]);
+    fireEvent.change(screen.getByLabelText(/company name/i), {
+      target: { value: "Frigga Cloud" },
+    });
+    fireEvent.change(screen.getByLabelText(/position/i), {
+      target: { value: "MERN Intern" },
+    });
+    fireEvent.change(screen.getByLabelText(/status/i), {
+      target: { value: "Interview" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /save application/i }));
+
+    expect(
+      await screen.findByRole("heading", { name: /schedule interview/i })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/application \*/i)).toHaveValue("new-1");
+
+    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
+
+    await waitFor(() => {
+      expect(api.updateApplication).toHaveBeenCalledWith("new-1", {
+        applicationStatus: "Applied",
+      });
+    });
+    expect(
+      await within(screen.getByRole("table")).findByText("Applied")
+    ).toBeInTheDocument();
+  });
+
+  it("opens InterviewModal when editing an existing app to Interview, and keeps Interview status when scheduled", async () => {
+    api.fetchApplications.mockResolvedValue([
+      {
+        id: "app-1",
+        companyName: "Google",
+        jobTitle: "SWE",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Applied",
+      },
+    ]);
+    api.updateApplication.mockResolvedValue({
+      id: "app-1",
+      companyName: "Google",
+      jobTitle: "SWE",
+      applicationDate: "2026-12-18",
+      applicationStatus: "Interview",
+    });
+    api.createInterview.mockResolvedValue({
+      id: "int-1",
+      applicationId: "app-1",
+      companyName: "Google",
+      jobTitle: "SWE",
+      interviewRound: "Round 1",
+      interviewDate: "2026-12-22",
+      interviewTime: "10:00",
+      interviewType: "Online",
+      interviewStatus: "Scheduled",
+    });
+
+    render(<App />);
+    await screen.findByText("Google");
+
+    fireEvent.click(screen.getByRole("button", { name: /^edit$/i }));
+    fireEvent.change(screen.getByLabelText(/status/i), {
+      target: { value: "Interview" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /update application/i }));
+
+    expect(
+      await screen.findByRole("heading", { name: /schedule interview/i })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/application \*/i)).toHaveValue("app-1");
+
+    fireEvent.change(screen.getByLabelText(/interview round/i), {
+      target: { value: "Round 1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^schedule interview$/i }));
+
+    await waitFor(() => {
+      expect(api.createInterview).toHaveBeenCalledTimes(1);
+    });
+    expect(api.updateApplication).toHaveBeenCalledTimes(1);
+    expect(
+      within(screen.getByRole("table")).getByText("Interview")
+    ).toBeInTheDocument();
+  });
+
+  it("shows visible error if restoring previous status fails on cancel", async () => {
+    api.fetchApplications.mockResolvedValue([
+      {
+        id: "app-1",
+        companyName: "Google",
+        jobTitle: "SWE",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Applied",
+      },
+    ]);
+    api.updateApplication
+      .mockResolvedValueOnce({
+        id: "app-1",
+        companyName: "Google",
+        jobTitle: "SWE",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Interview",
+      })
+      .mockRejectedValueOnce(new Error("Restore failed"));
+
+    render(<App />);
+    await screen.findByText("Google");
+
+    fireEvent.click(screen.getByRole("button", { name: /^edit$/i }));
+    fireEvent.change(screen.getByLabelText(/status/i), {
+      target: { value: "Interview" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /update application/i }));
+
+    await screen.findByRole("heading", { name: /schedule interview/i });
+    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
+
+    expect(await screen.findByText("Restore failed")).toBeInTheDocument();
+  });
+
+  it("does not reopen InterviewModal when editing an app already in Interview status", async () => {
+    api.fetchApplications.mockResolvedValue([
+      {
+        id: "app-1",
+        companyName: "Google",
+        jobTitle: "SWE",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Interview",
+      },
+    ]);
+    api.updateApplication.mockResolvedValue({
+      id: "app-1",
+      companyName: "Google",
+      jobTitle: "Senior SWE",
+      applicationDate: "2026-12-18",
+      applicationStatus: "Interview",
+    });
+
+    render(<App />);
+    await screen.findByText("Google");
+
+    fireEvent.click(screen.getByRole("button", { name: /^edit$/i }));
+    fireEvent.change(screen.getByLabelText(/position/i), {
+      target: { value: "Senior SWE" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /update application/i }));
+
+    expect(await screen.findByText("Senior SWE")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: /schedule interview/i })
+    ).not.toBeInTheDocument();
+  });
+});

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Navbar from "./components/Navbar";
 import Dashboard from "./components/Dashboard";
 import ApplicationModal from "./components/ApplicationModal";
@@ -29,6 +29,7 @@ function App() {
   const [isInterviewModalOpen, setIsInterviewModalOpen] = useState(false);
   const [editingInterview, setEditingInterview] = useState(null);
   const [preselectedApplicationId, setPreselectedApplicationId] = useState("");
+  const pendingTransitionRef = useRef(null);
   const [profile, setProfile] = useState({
     name: "My Workspace",
     role: "Job Seeker",
@@ -69,13 +70,37 @@ function App() {
     try {
       setError("");
       if (editingApplication) {
+        const previousStatus = editingApplication.applicationStatus;
         const updated = await updateApplication(editingApplication.id, formData);
         setApplications((prev) =>
           prev.map((app) => (app.id === updated.id ? updated : app))
         );
+
+        if (
+          previousStatus !== "Interview" &&
+          updated.applicationStatus === "Interview"
+        ) {
+          pendingTransitionRef.current = {
+            applicationId: updated.id,
+            previousStatus,
+          };
+          setEditingInterview(null);
+          setPreselectedApplicationId(updated.id);
+          setIsInterviewModalOpen(true);
+        }
       } else {
         const created = await createApplication(formData);
         setApplications((prev) => [created, ...prev]);
+
+        if (created.applicationStatus === "Interview") {
+          pendingTransitionRef.current = {
+            applicationId: created.id,
+            previousStatus: "Applied",
+          };
+          setEditingInterview(null);
+          setPreselectedApplicationId(created.id);
+          setIsInterviewModalOpen(true);
+        }
       }
     } catch (err) {
       setError(err.message || "Failed to save application");
@@ -121,9 +146,32 @@ function App() {
         const created = await createInterview(formData);
         setInterviews((prev) => [created, ...prev]);
       }
+      pendingTransitionRef.current = null;
     } catch (err) {
       setError(err.message || "Failed to save interview");
       throw err;
+    }
+  }
+
+  async function handleCloseInterviewModal() {
+    setIsInterviewModalOpen(false);
+
+    if (pendingTransitionRef.current) {
+      const { applicationId, previousStatus } = pendingTransitionRef.current;
+      pendingTransitionRef.current = null;
+      try {
+        setError("");
+        const reverted = await updateApplication(applicationId, {
+          applicationStatus: previousStatus,
+        });
+        setApplications((prev) =>
+          prev.map((app) => (app.id === reverted.id ? reverted : app))
+        );
+      } catch (err) {
+        setError(
+          err.message || "Failed to restore previous application status"
+        );
+      }
     }
   }
 
@@ -201,7 +249,7 @@ function App() {
         <InterviewModal
           key={editingInterview?.id || preselectedApplicationId || "new"}
           isOpen={isInterviewModalOpen}
-          onClose={() => setIsInterviewModalOpen(false)}
+          onClose={handleCloseInterviewModal}
           onSaveInterview={handleSaveInterview}
           editingInterview={editingInterview}
           applications={applications}
