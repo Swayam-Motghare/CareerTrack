@@ -208,12 +208,17 @@ npm run build
 
 ## 8. Screenshots
 
-> **TODO:** Capture genuine screenshots of the running application, save them under `docs/screenshots/`, and replace the placeholders below:
-- **Dashboard:** `docs/screenshots/dashboard.png`
-- **Applications Page:** `docs/screenshots/applications.png`
-- **Add/Edit Application Modal:** `docs/screenshots/application-modal.png`
-- **Interviews Page:** `docs/screenshots/interviews.png`
-- **Interview Scheduling Modal:** `docs/screenshots/interview-modal.png`
+### Dashboard
+![CareerTrack Dashboard](docs/screenshots/dashboard.jpg)
+
+### Applications Page
+![CareerTrack Applications Page](docs/screenshots/applications.jpg)
+
+### Interviews Page
+![CareerTrack Interviews Page](docs/screenshots/interviews.jpg)
+
+### Settings Page
+![CareerTrack Settings Page](docs/screenshots/settings.jpg)
 
 ---
 
