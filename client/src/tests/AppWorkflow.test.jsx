@@ -184,4 +184,72 @@ describe("Interview Scheduling Workflow in App", () => {
       screen.queryByRole("heading", { name: /schedule interview/i })
     ).not.toBeInTheDocument();
   });
+
+  it("does not trigger status rollback when scheduling modal is opened manually and cancelled", async () => {
+    api.fetchApplications.mockResolvedValue([
+      {
+        id: "app-1",
+        companyName: "Google",
+        jobTitle: "SWE",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Interview",
+      },
+    ]);
+
+    render(<App />);
+    await screen.findByText("Google");
+
+    fireEvent.click(screen.getByRole("link", { name: /interviews/i }));
+    fireEvent.click(screen.getByRole("button", { name: /\+ schedule interview/i }));
+
+    expect(
+      await screen.findByRole("heading", { name: /schedule interview/i })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
+
+    expect(api.updateApplication).not.toHaveBeenCalled();
+  });
+
+  it("keeps InterviewModal open and preserves Interview status if interview save fails", async () => {
+    api.fetchApplications.mockResolvedValue([
+      {
+        id: "app-1",
+        companyName: "Google",
+        jobTitle: "SWE",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Applied",
+      },
+    ]);
+    api.updateApplication.mockResolvedValue({
+      id: "app-1",
+      companyName: "Google",
+      jobTitle: "SWE",
+      applicationDate: "2026-12-18",
+      applicationStatus: "Interview",
+    });
+    api.createInterview.mockRejectedValue(new Error("Interview save failed"));
+
+    render(<App />);
+    await screen.findByText("Google");
+
+    fireEvent.click(screen.getByRole("button", { name: /^edit$/i }));
+    fireEvent.change(screen.getByLabelText(/status/i), {
+      target: { value: "Interview" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /update application/i }));
+
+    await screen.findByRole("heading", { name: /schedule interview/i });
+    fireEvent.change(screen.getByLabelText(/interview round/i), {
+      target: { value: "Round 1" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^schedule interview$/i }));
+
+    const errors = await screen.findAllByText("Interview save failed");
+    expect(errors.length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByRole("heading", { name: /schedule interview/i })
+    ).toBeInTheDocument();
+    expect(api.updateApplication).toHaveBeenCalledTimes(1);
+  });
 });
