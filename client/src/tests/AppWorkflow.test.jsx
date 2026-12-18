@@ -252,4 +252,106 @@ describe("Interview Scheduling Workflow in App", () => {
     ).toBeInTheDocument();
     expect(api.updateApplication).toHaveBeenCalledTimes(1);
   });
+
+  it("restores Assessment status when an Assessment application transitions to Interview and is cancelled", async () => {
+    api.fetchApplications.mockResolvedValue([
+      {
+        id: "app-2",
+        companyName: "Infosys",
+        jobTitle: "Developer",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Assessment",
+      },
+    ]);
+    api.updateApplication
+      .mockResolvedValueOnce({
+        id: "app-2",
+        companyName: "Infosys",
+        jobTitle: "Developer",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Interview",
+      })
+      .mockResolvedValueOnce({
+        id: "app-2",
+        companyName: "Infosys",
+        jobTitle: "Developer",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Assessment",
+      });
+
+    render(<App />);
+    await screen.findByText("Infosys");
+
+    fireEvent.click(screen.getByRole("button", { name: /^edit$/i }));
+    fireEvent.change(screen.getByLabelText(/status/i), {
+      target: { value: "Interview" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /update application/i }));
+
+    await screen.findByRole("heading", { name: /schedule interview/i });
+    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
+
+    await waitFor(() => {
+      expect(api.updateApplication).toHaveBeenLastCalledWith("app-2", {
+        applicationStatus: "Assessment",
+      });
+    });
+    expect(
+      await within(screen.getByRole("table")).findByText("Assessment")
+    ).toBeInTheDocument();
+    expect(api.createInterview).not.toHaveBeenCalled();
+  });
+
+  it("allows retrying status restoration when the first rollback fails without creating duplicate interviews", async () => {
+    api.fetchApplications.mockResolvedValue([
+      {
+        id: "app-3",
+        companyName: "TCS",
+        jobTitle: "Engineer",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Assessment",
+      },
+    ]);
+    api.updateApplication
+      .mockResolvedValueOnce({
+        id: "app-3",
+        companyName: "TCS",
+        jobTitle: "Engineer",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Interview",
+      })
+      .mockRejectedValueOnce(new Error("Temporary network error"))
+      .mockResolvedValueOnce({
+        id: "app-3",
+        companyName: "TCS",
+        jobTitle: "Engineer",
+        applicationDate: "2026-12-18",
+        applicationStatus: "Assessment",
+      });
+
+    render(<App />);
+    await screen.findByText("TCS");
+
+    fireEvent.click(screen.getByRole("button", { name: /^edit$/i }));
+    fireEvent.change(screen.getByLabelText(/status/i), {
+      target: { value: "Interview" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /update application/i }));
+
+    await screen.findByRole("heading", { name: /schedule interview/i });
+    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
+
+    expect(
+      await screen.findByText("Temporary network error")
+    ).toBeInTheDocument();
+    const retryBtn = screen.getByRole("button", {
+      name: /retry status restore/i,
+    });
+    fireEvent.click(retryBtn);
+
+    expect(
+      await within(screen.getByRole("table")).findByText("Assessment")
+    ).toBeInTheDocument();
+    expect(api.createInterview).not.toHaveBeenCalled();
+  });
 });

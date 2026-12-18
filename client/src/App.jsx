@@ -29,6 +29,7 @@ function App() {
   const [isInterviewModalOpen, setIsInterviewModalOpen] = useState(false);
   const [editingInterview, setEditingInterview] = useState(null);
   const [preselectedApplicationId, setPreselectedApplicationId] = useState("");
+  const [failedRollback, setFailedRollback] = useState(null);
   const pendingTransitionRef = useRef(null);
   const [profile, setProfile] = useState({
     name: "My Workspace",
@@ -153,25 +154,36 @@ function App() {
     }
   }
 
+  async function restorePendingStatus(transition) {
+    try {
+      setError("");
+      const reverted = await updateApplication(transition.applicationId, {
+        applicationStatus: transition.previousStatus,
+      });
+      pendingTransitionRef.current = null;
+      setFailedRollback(null);
+      setApplications((prev) =>
+        prev.map((app) => (app.id === reverted.id ? reverted : app))
+      );
+    } catch (err) {
+      setFailedRollback(transition);
+      setError(
+        err.message || "Failed to restore previous application status"
+      );
+    }
+  }
+
   async function handleCloseInterviewModal() {
     setIsInterviewModalOpen(false);
 
     if (pendingTransitionRef.current) {
-      const { applicationId, previousStatus } = pendingTransitionRef.current;
-      pendingTransitionRef.current = null;
-      try {
-        setError("");
-        const reverted = await updateApplication(applicationId, {
-          applicationStatus: previousStatus,
-        });
-        setApplications((prev) =>
-          prev.map((app) => (app.id === reverted.id ? reverted : app))
-        );
-      } catch (err) {
-        setError(
-          err.message || "Failed to restore previous application status"
-        );
-      }
+      await restorePendingStatus(pendingTransitionRef.current);
+    }
+  }
+
+  async function handleRetryRollback() {
+    if (failedRollback) {
+      await restorePendingStatus(failedRollback);
     }
   }
 
@@ -194,7 +206,21 @@ function App() {
       />
 
       <main className="main">
-        {error && <p className="form-error">{error}</p>}
+        {error && (
+          <div className="form-error">
+            <span>{error}</span>
+            {failedRollback && (
+              <button
+                type="button"
+                className="btn-edit"
+                style={{ marginLeft: "10px" }}
+                onClick={handleRetryRollback}
+              >
+                Retry Status Restore
+              </button>
+            )}
+          </div>
+        )}
 
         {loading ? (
           <p>Loading applications...</p>
