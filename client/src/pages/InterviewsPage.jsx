@@ -6,6 +6,13 @@ export default function InterviewsPage({
   onDeleteInterview,
 }) {
   const hasApplications = applications.length > 0;
+  const scheduledAppIds = new Set(
+    interviews.map((interview) => interview.applicationId)
+  );
+  const pendingScheduling = applications.filter(
+    (app) =>
+      app.applicationStatus === "Interview" && !scheduledAppIds.has(app.id)
+  );
 
   return (
     <div>
@@ -16,7 +23,7 @@ export default function InterviewsPage({
         </div>
         <button
           className="add-button"
-          onClick={onOpenAddInterviewModal}
+          onClick={() => onOpenAddInterviewModal("")}
           disabled={!hasApplications}
           title={
             hasApplications
@@ -28,9 +35,50 @@ export default function InterviewsPage({
         </button>
       </header>
 
+      {pendingScheduling.length > 0 && (
+        <section className="applications" style={{ marginBottom: "20px" }}>
+          <div className="section-heading">
+            <h2>Pending Scheduling ({pendingScheduling.length})</h2>
+          </div>
+
+          <div className="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Position</th>
+                  <th>Applied Date</th>
+                  <th>Location</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pendingScheduling.map((app) => (
+                  <tr key={app.id}>
+                    <td data-label="Company">{app.companyName}</td>
+                    <td data-label="Position">{app.jobTitle}</td>
+                    <td data-label="Applied Date">{app.applicationDate}</td>
+                    <td data-label="Location">{app.jobLocation || "—"}</td>
+                    <td data-label="Actions">
+                      <button
+                        type="button"
+                        className="add-button"
+                        onClick={() => onOpenAddInterviewModal(app.id)}
+                      >
+                        Schedule Interview
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       <section className="applications">
         <div className="section-heading">
-          <h2>Interviews ({interviews.length})</h2>
+          <h2>Scheduled Interviews ({interviews.length})</h2>
         </div>
 
         <div className="table-wrapper">
@@ -61,7 +109,7 @@ export default function InterviewsPage({
                         <button
                           type="button"
                           className="add-button"
-                          onClick={onOpenAddInterviewModal}
+                          onClick={() => onOpenAddInterviewModal("")}
                         >
                           + Schedule Interview
                         </button>

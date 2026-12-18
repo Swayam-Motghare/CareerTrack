@@ -19,6 +19,7 @@ export default function InterviewModal({
   onSaveInterview,
   editingInterview,
   applications,
+  preselectedApplicationId = "",
 }) {
   const [formData, setFormData] = useState(() =>
     editingInterview
@@ -38,7 +39,7 @@ export default function InterviewModal({
         }
       : {
           ...INITIAL_INTERVIEW_FORM,
-          applicationId: applications[0]?.id || "",
+          applicationId: preselectedApplicationId || applications[0]?.id || "",
         }
   );
   const [error, setError] = useState("");

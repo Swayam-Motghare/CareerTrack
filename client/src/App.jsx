@@ -28,6 +28,7 @@ function App() {
   const [editingApplication, setEditingApplication] = useState(null);
   const [isInterviewModalOpen, setIsInterviewModalOpen] = useState(false);
   const [editingInterview, setEditingInterview] = useState(null);
+  const [preselectedApplicationId, setPreselectedApplicationId] = useState("");
   const [profile, setProfile] = useState({
     name: "My Workspace",
     role: "Job Seeker",
@@ -95,8 +96,11 @@ function App() {
     }
   }
 
-  function handleOpenAddInterviewModal() {
+  function handleOpenAddInterviewModal(applicationId = "") {
     setEditingInterview(null);
+    setPreselectedApplicationId(
+      typeof applicationId === "string" ? applicationId : ""
+    );
     setIsInterviewModalOpen(true);
   }
 
@@ -195,12 +199,13 @@ function App() {
 
       {isInterviewModalOpen && (
         <InterviewModal
-          key={editingInterview?.id || "new"}
+          key={editingInterview?.id || preselectedApplicationId || "new"}
           isOpen={isInterviewModalOpen}
           onClose={() => setIsInterviewModalOpen(false)}
           onSaveInterview={handleSaveInterview}
           editingInterview={editingInterview}
           applications={applications}
+          preselectedApplicationId={preselectedApplicationId}
         />
       )}
     </div>
