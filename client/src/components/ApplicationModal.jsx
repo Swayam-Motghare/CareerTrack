@@ -18,6 +18,7 @@ export default function ApplicationModal({
 }) {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (editingApplication) {
@@ -36,6 +37,7 @@ export default function ApplicationModal({
       setFormData(INITIAL_FORM);
     }
     setError("");
+    setIsSaving(false);
   }, [editingApplication, isOpen]);
 
   if (!isOpen) return null;
@@ -50,25 +52,35 @@ export default function ApplicationModal({
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+
+    if (isSaving) return;
 
     if (!formData.companyName.trim() || !formData.jobTitle.trim()) {
       setError("Company name and job title are required.");
       return;
     }
 
-    onSaveApplication({
-      ...formData,
-      companyName: formData.companyName.trim(),
-      jobTitle: formData.jobTitle.trim(),
-      jobLocation: formData.jobLocation.trim(),
-      notes: formData.notes.trim(),
-    });
-
-    setFormData(INITIAL_FORM);
     setError("");
-    onClose();
+    setIsSaving(true);
+
+    try {
+      await onSaveApplication({
+        ...formData,
+        companyName: formData.companyName.trim(),
+        jobTitle: formData.jobTitle.trim(),
+        jobLocation: formData.jobLocation.trim(),
+        notes: formData.notes.trim(),
+      });
+
+      setFormData(INITIAL_FORM);
+      onClose();
+    } catch (err) {
+      setError(err.message || "Failed to save application. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -179,11 +191,20 @@ export default function ApplicationModal({
           </div>
 
           <div className="modal-actions">
-            <button type="button" className="btn-secondary" onClick={onClose}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onClose}
+              disabled={isSaving}
+            >
               Cancel
             </button>
-            <button type="submit" className="add-button">
-              {isEditing ? "Update Application" : "Save Application"}
+            <button type="submit" className="add-button" disabled={isSaving}>
+              {isSaving
+                ? "Saving..."
+                : isEditing
+                  ? "Update Application"
+                  : "Save Application"}
             </button>
           </div>
         </form>

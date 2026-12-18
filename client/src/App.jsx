@@ -66,6 +66,7 @@ function App() {
       }
     } catch (err) {
       setError(err.message || "Failed to save application");
+      throw err;
     }
   }
 
