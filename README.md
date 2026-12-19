@@ -17,7 +17,7 @@ CareerTrack centralizes the job-search workflow into a single dashboard. Users c
 ## 2. Features
 
 - **Dashboard with Live Statistics:** Displays total applications, interviews, offers, and rejected counts dynamically calculated from MongoDB records.
-- **Job Application Management:** Create, view, edit, and delete job applications with company name, job title, location, work mode (`Remote`, `Hybrid`, `On-site`), job type (`Full-time`, `Internship`, `Part-time`, `Contract`), applied date, status, job URL, salary, and notes.
+- **Job Application Management:** Create, view, edit, and delete job applications with company name, job title, location, work mode (`Remote`, `Hybrid`, `On-site`), job type (`Full-time`, `Internship`, `Part-time`, `Contract`), applied date, status, and notes. The backend model also supports job URL and salary fields, although these are not currently exposed in the application form.
 - **Search & Status Filtering:** Search applications by company name or job title and filter by status (`Applied`, `Assessment`, `Interview`, `Offer`, `Rejected`, `Withdrawn`).
 - **Automatic Interview Scheduling Workflow:** Transitioning an application from a non-`Interview` status to `Interview` saves the application first and automatically opens `InterviewModal` with that application preselected. Canceling before scheduling restores the previous status in MongoDB (or `Applied` for a newly created application), with a retry option if the rollback request fails.
 - **Interview Round Management:** Create, view, edit, and delete multiple interview rounds per application (`Scheduled`, `Completed`, `Rescheduled`, `Cancelled`), including date, time, type (`Online`, `Phone`, `In-person`), interviewer, meeting link, preparation notes, and outcome.
@@ -265,6 +265,8 @@ npm run build
 - No interview scheduling conflict detection (overlapping dates/times are allowed).
 - No API idempotency protection for retried requests.
 - Backend validation errors return a single `message` string rather than structured field-level error objects.
+- Application deletion and related interview deletion (`Interview.deleteMany`) run sequentially rather than inside a MongoDB transaction.
+- Deleting or cancelling an interview does not automatically update the associated application's status.
 
 ### Future Enhancements
 - User authentication (JWT/bcrypt) and per-user application/interview isolation.
@@ -326,8 +328,9 @@ cd server
 npm install
 ```
 
-Install frontend dependencies (from the repository root):
+Install frontend dependencies (return to the repository root first):
 ```bash
+cd ..
 cd client
 npm install
 ```
